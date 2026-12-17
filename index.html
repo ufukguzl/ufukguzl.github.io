@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ufuk Güzel | Bilgisayar Mühendisliği</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Koyu Tema (Varsayılan) */
+        :root {
+            --bg: #050507;
+            --card: rgba(17, 17, 22, 0.65);
+            --card-hover: rgba(25, 25, 34, 0.82);
+            --border: rgba(255, 255, 255, 0.09);
+            --border-hover: rgba(255, 255, 255, 0.24);
+            --text: #fafafa;
+            --muted: #a1a1aa;
+            --accent: #38bdf8;
+            --hero-grad: linear-gradient(to right, #ffffff, #cbd5e1);
+            --orb-opacity: 0.45;
+            --orb-blend: screen;
+            --bjk-bg: rgba(12, 12, 14, 0.72);
+            --bjk-text: #ffffff;
+            --spotlight: rgba(56, 189, 248, 0.16);
+        }
+
+        /* Açık Tema */
+        body.light {
+            --bg: #f1f5f9;
+            --card: rgba(255, 255, 255, 0.72);
+            --card-hover: rgba(255, 255, 255, 0.9);
+            --border: rgba(15, 23, 42, 0.1);
+            --border-hover: rgba(15, 23, 42, 0.22);
+            --text: #0f172a;
+            --muted: #475569;
+            --accent: #0284c7;
+            --hero-grad: linear-gradient(to right, #0f172a, #334155);
+            --orb-opacity: 0.35;
+            --orb-blend: normal;
+            --bjk-bg: rgba(15, 23, 42, 0.92);
+            --bjk-text: #ffffff;
+            --spotlight: rgba(2, 132, 199, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        /* Sağ Üst Tema Değiştirme Butonu */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            color: var(--text);
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.08);
+            border-color: var(--accent);
+        }
+
+        /* Arka Planda Akış Halinde Neon Işıklar (Aurora) */
+        .neon-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+            background: var(--bg);
+            transition: background 0.35s ease;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(110px);
+            opacity: var(--orb-opacity);
+            mix-blend-mode: var(--orb-blend);
+            animation: drift 16s ease-in-out infinite alternate;
+            transition: opacity 0.35s ease;
+        }
+
+        .orb-1 {
+            width: 520px;
+            height: 520px;
+            background: radial-gradient(circle, #00e5ff, #0284c7);
+            top: -140px;
+            left: -120px;
+            animation-duration: 14s;
+        }
+
+        .orb-2 {
+            width: 560px;
+            height: 560px;
+            background: radial-gradient(circle, #a855f7, #6d28d9);
+            bottom: -180px;
+            right: -120px;
+            animation-duration: 18s;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle, #ec4899, #ff003c);
+            top: 35%;
+            left: 35%;
+            opacity: 0.28;
+            animation-duration: 20s;
+            animation-delay: -9s;
+        }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(90px, -60px) scale(1.15); }
+            66% { transform: translate(-70px, 80px) scale(0.95); }
+            100% { transform: translate(60px, 50px) scale(1.1); }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Bento Grid Düzeni */
+        .bento {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .box {
+            background: var(--card);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 28px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Fareyi Takip Eden Spotlight Efekti */
+        .box::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(
+                360px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                var(--spotlight),
+                transparent 65%
+            );
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .box:hover::before {
+            opacity: 1;
+        }
+
+        .box > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .box:hover {
+            background: var(--card-hover);
+            border-color: var(--border-hover);
+            transform: translateY(-3px);
+        }
+
+        /* Ana Tanıtım Kutusu */
+        .hero {
+            grid-column: span 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 240px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #22c55e;
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            padding: 6px 12px;
+            border-radius: 99px;
+            width: fit-content;
+            margin-bottom: 18px;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #22c55e;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            margin-bottom: 6px;
+            background: var(--hero-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Daktilo Efekti Satırı */
+        .typing-line {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--accent);
+            min-height: 26px;
+            margin-bottom: 12px;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 18px;
+            background: var(--accent);
+            margin-left: 3px;
+            vertical-align: middle;
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.6;
+            max-width: 480px;
+        }
+
+        /* Avatar / Profil Kutusu */
+        .profile-box {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .avatar {
+            width: 84px;
+            height: 84px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #38bdf8, #818cf8, #ec4899);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 34px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 30px rgba(56, 189, 248, 0.35);
+        }
+
+        .profile-box h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .profile-box span {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .profile-box .uni {
+            margin-top: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 4px 10px;
+            border-radius: 99px;
+        }
+
+        /* Yetenekler Kutusu */
+        .skills-box {
+            grid-column: span 2;
+        }
+
+        .box-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--muted);
+            margin-bottom: 16px;
+        }
+
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .skill {
+            background: rgba(128, 128, 128, 0.08);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+            transition: all 0.2s ease;
+        }
+
+        .skill:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.12);
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+        }
+
+        /* Zarif Beşiktaş Detay Kutusu */
+        .bjk-box {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: var(--bjk-bg);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--bjk-text);
+        }
+
+        .bjk-box .box-title {
+            color: #a1a1aa;
+        }
+
+        .bjk-box .year {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #ffffff;
+        }
+
+        .bjk-box p {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-top: 6px;
+        }
+
+        /* Projeler Bölümü */
+        .projects-box {
+            grid-column: span 3;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .project-card {
+            background: rgba(128, 128, 128, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 155px;
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.25s ease;
+        }
+
+        .project-card:hover {
+            background: rgba(128, 128, 128, 0.1);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(56, 189, 248, 0.15);
+        }
+
+        .project-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .project-card p {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .project-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .project-tag {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.12);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .project-card.upcoming {
+            border-style: dashed;
+            border-color: var(--border-hover);
+            opacity: 0.82;
+        }
+
+        .project-card.upcoming:hover {
+            opacity: 1;
+            border-color: rgba(168, 85, 247, 0.7);
+            box-shadow: 0 8px 24px rgba(168, 85, 247, 0.18);
+        }
+
+        .project-card.upcoming .project-tag {
+            color: #a855f7;
+            background: rgba(168, 85, 247, 0.14);
+        }
+
+        /* Alt Bağlantı Kutuları */
+        .link-box {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-decoration: none;
+            color: var(--text);
+            min-height: 120px;
+            cursor: pointer;
+        }
+
+        .link-box .arrow {
+            font-size: 20px;
+            color: var(--muted);
+            align-self: flex-end;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .link-box:hover .arrow {
+            transform: translate(4px, -4px);
+            color: var(--text);
+        }
+
+        .link-box h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .link-box span {
+            font-size: 13px;
+            color: var(--muted);
+            word-break: break-all;
+        }
+
+        .github-box {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.14));
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .github-box:hover {
+            border-color: rgba(56, 189, 248, 0.75);
+            box-shadow: 0 0 28px rgba(56, 189, 248, 0.2);
+        }
+
+        .linkedin-box {
+            background: linear-gradient(135deg, rgba(10, 102, 194, 0.18), rgba(56, 189, 248, 0.1));
+            border-color: rgba(10, 102, 194, 0.35);
+        }
+
+        .linkedin-box:hover {
+            border-color: rgba(56, 189, 248, 0.75);
+            box-shadow: 0 0 28px rgba(10, 102, 194, 0.25);
+        }
+
+        /* Kopyalandı Bildirimi (Toast) */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--card);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--accent);
+            color: var(--text);
+            padding: 12px 22px;
+            border-radius: 99px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 200;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Mobil Uyum */
+        @media (max-width: 768px) {
+            .bento, .projects-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero, .skills-box, .projects-box {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Tema Değiştirme Butonu -->
+    <button class="theme-toggle" id="themeToggle" title="Temayı Değiştir">☀️</button>
+
+    <!-- Akış Halinde Neon Işıklar -->
+    <div class="neon-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="container">
+        <div class="bento">
+
+            <!-- Ana Tanıtım -->
+            <div class="box hero">
+                <div>
+                    <div class="badge"><span class="dot"></span> Geliştiriliyor</div>
+                    <h1>Merhaba, ben Ufuk.</h1>
+                    <div class="typing-line"><span id="typedText"></span><span class="cursor"></span></div>
+                    <p>Fatih Sultan Mehmet Vakıf Üniversitesi Bilgisayar Mühendisliği 1. sınıf öğrencisiyim. Temelden başlayarak yazılım, algoritma ve modern web arayüzleri üzerine çalışıyorum.</p>
+                </div>
+            </div>
+
+            <!-- Profil -->
+            <div class="box profile-box">
+                <div class="avatar">UG</div>
+                <h2>Ufuk Güzel</h2>
+                <span>İstanbul • TR</span>
+                <div class="uni">FSMVÜ • Bilgisayar Müh.</div>
+            </div>
+
+            <!-- Yetenekler -->
+            <div class="box skills-box">
+                <div class="box-title">Odaklandığım Teknolojiler</div>
+                <div class="skills">
+                    <div class="skill">Java</div>
+                    <div class="skill">HTML5</div>
+                    <div class="skill">CSS3</div>
+                    <div class="skill">Algoritmalar</div>
+                    <div class="skill">Web Tasarım</div>
+                    <div class="skill">Git & GitHub</div>
+                </div>
+            </div>
+
+            <!-- Zarif Beşiktaş Kartı -->
+            <div class="box bjk-box">
+                <div class="box-title">Tutku</div>
+                <div>
+                    <div class="year">1903 🦅</div>
+                    <p>Siyah • Beyaz • Beşiktaş</p>
+                </div>
+            </div>
+
+            <!-- Projeler Bölümü -->
+            <div class="box projects-box">
+                <div class="box-title">Projeler & Çalışmalar</div>
+                <div class="projects-grid">
+
+                    <a href="https://github.com/ufukguzl" target="_blank" class="project-card">
+                        <div>
+                            <h3>Kişisel Portfolyo</h3>
+                            <p>Bento Grid düzeniyle sıfırdan tasarladığım modern kişisel web sitem.</p>
+                        </div>
+                        <div class="project-tags">
+                            <span class="project-tag">HTML5</span>
+                            <span class="project-tag">CSS3</span>
+                        </div>
+                    </a>
+
+                    <a href="https://github.com/ufukguzl" target="_blank" class="project-card">
+                        <div>
+                            <h3>Java Çalışmaları</h3>
+                            <p>Algoritma, döngüler ve nesne yönelimli programlama alıştırmalarım.</p>
+                        </div>
+                        <div class="project-tags">
+                            <span class="project-tag">Java</span>
+                            <span class="project-tag">Algoritma</span>
+                        </div>
+                    </a>
+
+                    <div class="project-card upcoming">
+                        <div>
+                            <h3>Yeni Proje</h3>
+                            <p>Çok yakında üzerinde çalıştığım yeni bir uygulama burada yer alacak.</p>
+                        </div>
+                        <div class="project-tags">
+                            <span class="project-tag">Yakında</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- GitHub Butonu -->
+            <a href="https://github.com/ufukguzl" target="_blank" class="box link-box github-box">
+                <div class="arrow">↗</div>
+                <div>
+                    <h3>GitHub</h3>
+                    <span>@ufukguzl</span>
+                </div>
+            </a>
+
+            <!-- LinkedIn Butonu -->
+            <a href="https://www.linkedin.com/in/ufuk-guzel-a31121457/" target="_blank" class="box link-box linkedin-box">
+                <div class="arrow">↗</div>
+                <div>
+                    <h3>LinkedIn</h3>
+                    <span>Ufuk Güzel</span>
+                </div>
+            </a>
+
+            <!-- İletişim (Tek Tıkla Kopyalama) -->
+            <div class="box link-box" id="copyEmail" title="Kopyalamak için tıkla">
+                <div class="arrow">⧉</div>
+                <div>
+                    <h3>İletişim</h3>
+                    <span>ufuk.guzel@stu.fsm.edu.tr</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Kopyalandı Bildirimi -->
+    <div class="toast" id="toast">✅ E-posta panoya kopyalandı
